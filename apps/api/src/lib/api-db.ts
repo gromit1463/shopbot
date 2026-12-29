@@ -32,8 +32,8 @@ const Counter =
 	mongoose.model('Counter', counterSchema)
 
 export async function getNextId(collection: string) {
-	const counter = await Counter.findOneAndUpdate(
-		{ _id: collection },
+	const counter = await Counter.findByIdAndUpdate(
+		collection,
 		{ $inc: { seq: 1 } },
 		{
 			new: true,
