@@ -4,11 +4,11 @@ import { fileURLToPath } from 'url'
 import cookieParser from 'cookie-parser'
 import logger from 'morgan'
 import cors from 'cors'
-import { dbReady } from './src/lib/api-db.ts'
+import { dbReady } from './dist/lib/api-db.js'
 
-import indexRouter from './src/routes/index.ts'
-import sessionRouter from './src/routes/session.ts'
-import barcodeRouter from './src/routes/barcode.ts'
+import indexRouter from './dist/routes/index.js'
+import sessionRouter from './dist/routes/session.js'
+import barcodeRouter from './dist/routes/barcode.js'
 
 await dbReady
 
