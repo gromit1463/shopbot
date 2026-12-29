@@ -19,7 +19,7 @@
 		"clean": "rm -rf dist"
 	},
 	"dependencies": {
-		"@shopbot/shared": "workspace:*"
+		"@shopbot/shared": "*"
 	},
 	"devDependencies": {
 		"typescript": "^7.0.2"

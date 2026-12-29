@@ -1,7 +1,13 @@
 {
 	"name": "shopbot",
 	"private": true,
-	"packageManager": "pnpm@10.28.0",
+	"packageManager": "npm@10.9.4",
+	"workspaces": [
+		"apps/api",
+		"apps/mobile",
+		"packages/api-client",
+		"packages/shared"
+	],
 	"engines": {
 		"node": ">=20.6"
 	},
