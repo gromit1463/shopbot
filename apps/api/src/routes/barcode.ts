@@ -31,9 +31,9 @@ router.get(
 			}
 
 			// first check MongoDB
-			const query = { barcode: padBarcode(search) }
-
-			const existing: UpcProduct | null = await Upc.findOne(query)
+			const existing: UpcProduct | null = await Upc.findOne()
+				.where('barcode')
+				.equals(padBarcode(search))
 
 			if (existing) {
 				return res.json(existing)

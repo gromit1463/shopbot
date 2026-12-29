@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+	--fg-light: #000;
+	--bg-light: #fff;
+	--fg-dark: #fff;
+	--bg-dark: #1c1b1e;
+	--filter-bg-light: #ddd;
+	--filter-bg-active-light: #000;
+	--filter-bg-dark: #1c1b1e;
+	--filter-bg-active-dark: #fff;
+	--filter-border-light: #444;
+	--filter-border-dark: #aaa;
+}

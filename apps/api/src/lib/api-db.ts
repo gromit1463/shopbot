@@ -22,18 +22,20 @@ export function createModel(name: string, schema: Schema<any>) {
 	return (mongoose.models[name] as mongoose.Model<any>) || mongoose.model(name, schema)
 }
 
-const counterSchema = new Schema<{ _id: string; seq: number }>({
+type CounterDocument = { _id: string; seq: number }
+
+const counterSchema = new Schema<CounterDocument>({
 	_id: { type: String, required: true },
 	seq: { type: Number, default: 0 },
 })
 
-const Counter =
-	(mongoose.models.Counter as mongoose.Model<{ _id: string; seq: number }>) ||
-	mongoose.model('Counter', counterSchema)
+const Counter: mongoose.Model<CounterDocument> =
+	(mongoose.models.Counter as mongoose.Model<CounterDocument> | undefined) ??
+	mongoose.model<CounterDocument>('Counter', counterSchema)
 
 export async function getNextId(collection: string) {
-	const counter = await Counter.findOneAndUpdate(
-		{ _id: collection },
+	const counter = await Counter.findByIdAndUpdate(
+		collection,
 		{ $inc: { seq: 1 } },
 		{
 			new: true,

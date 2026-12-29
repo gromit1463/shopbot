@@ -8,7 +8,7 @@
 		"start": "node bin/www.js"
 	},
 	"dependencies": {
-		"@shopbot/shared": "workspace:*",
+		"@shopbot/shared": "*",
 		"cookie-parser": "^1.4.7",
 		"cors": "^2.8.6",
 		"debug": "^4.4.3",

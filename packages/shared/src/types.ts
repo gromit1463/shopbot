@@ -1,16 +1,12 @@
-/** Returned by GET /session/start. */
 export interface SessionTokens {
 	success: true
 	access: string
 	refresh: string
 }
 
-/** Returned by the API when a request fails. */
 export interface ApiFailure {
 	success: false
 }
-
-/** A product record from the UPC lookup service, as cached in MongoDB. */
 
 interface UpcProductStore {
 	store: string
@@ -19,7 +15,6 @@ interface UpcProductStore {
 }
 
 export interface UpcProduct {
-	/** Zero-padded to BARCODE_LENGTH digits (see padBarcode). */
 	added_time: string
 	modified_time: string
 	title: string
@@ -39,4 +34,49 @@ export interface UpcProduct {
 		thumbsup: number
 		thumbsdown: number
 	}
+}
+
+export type FilterValue = {
+	id: string
+	label: string
+}
+
+export type JSONValue =
+	| string
+	| number
+	| boolean
+	| null
+	| JSONValue[]
+	| { [key: string]: JSONValue }
+
+export type ShoppingListItemType = {
+	barcode: string
+	name: string
+	quantity: number
+	unitPrice: number
+}
+
+export interface ShoppingListState {
+	shoppingList: ShoppingListItemType[]
+	addItem: (item: ShoppingListItemType) => boolean
+	removeItem: (id: number) => boolean
+	editItem: (id: number, item: ShoppingListItemType) => boolean
+	clearList: () => void
+}
+
+export interface ShoppingListStorage {
+	getItem: (name: string) => object | string | number | null
+	setItem: (name: string, value: string) => void
+	removeItem: (name: string) => void
+}
+
+export type StorageItem = {
+	key: string
+	value: string | undefined
+}
+
+export type SessionResponse = {
+	success: boolean
+	access?: string
+	refresh?: string
 }
