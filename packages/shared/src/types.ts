@@ -41,6 +41,21 @@ export type FilterValue = {
 	label: string
 }
 
+export type FilterSpec = {
+	id: string
+	label: string
+	values: FilterValue[]
+}
+
+export type FilterSelectRef = {
+	open: () => void
+	close: () => void
+	toggle: () => void
+	getSelected: () => FilterValue[]
+	setSelected: (values: FilterValue[]) => void
+	clear: () => void
+}
+
 export type JSONValue =
 	| string
 	| number

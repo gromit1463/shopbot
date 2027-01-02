@@ -1,32 +1,42 @@
-import type { FilterValue } from '@shopbot/shared'
-import { useRef, useState } from 'react'
+import type { FilterValue, FilterSelectRef } from '@shopbot/shared'
+import { useEffect, useRef, useState } from 'react'
 import {
-	Modal,
 	Pressable,
 	ScrollView,
 	StyleSheet,
 	useWindowDimensions,
 	View,
 } from 'react-native'
-import { Text, XStack, YStack, useTheme } from 'tamagui'
+import { Portal, Text, XStack, YStack, useTheme } from 'tamagui'
 import Feather from '@expo/vector-icons/Feather'
 import { useColorScheme } from 'nativewind'
 
 type FilterSelectProps = {
-	label: string
+	filterId: string
+	filterLabel: string
 	defaultValue: string
 	values: FilterValue[]
+	open: string | null
+	onToggle?: () => void
+	onClose?: () => void
 }
 
 const ROW_HEIGHT = 44
 const MAX_VISIBLE_ROWS = 6
 const SCREEN_GUTTER = 8
 
-export default function FilterSelect({ label, defaultValue, values }: FilterSelectProps) {
+export default function FilterSelect({
+	filterId,
+	filterLabel,
+	defaultValue,
+	values,
+	open,
+	onToggle,
+	onClose,
+}: FilterSelectProps) {
 	const theme = useTheme()
 	const { colorScheme } = useColorScheme()
 
-	const [open, setOpen] = useState<boolean>(false)
 	const [selected, setSelected] = useState<FilterValue[]>([])
 
 	const { height: screenHeight, width: screenWidth } = useWindowDimensions()
@@ -35,10 +45,10 @@ export default function FilterSelect({ label, defaultValue, values }: FilterSele
 
 	const triggerColors =
 		colorScheme === 'dark'
-			? open
+			? open === filterId
 				? { background: '#fff', foreground: '#000', border: '#fff' }
 				: { background: '#1c1b1e', foreground: '#fff', border: '#aaa' }
-			: open
+			: open === filterId
 				? { background: '#000', foreground: '#fff', border: 'transparent' }
 				: { background: '#ddd', foreground: '#000', border: 'transparent' }
 
@@ -54,17 +64,11 @@ export default function FilterSelect({ label, defaultValue, values }: FilterSele
 			? belowTop
 			: Math.max(SCREEN_GUTTER, anchor.y - menuHeight - 4)
 
-	const toggleMenu = () => {
-		if (open) {
-			setOpen(false)
-			return
-		}
-
+	useEffect(() => {
 		triggerRef.current?.measureInWindow((x, y, width, height) => {
 			setAnchor({ x, y, width, height })
-			setOpen(true)
 		})
-	}
+	}, [open])
 
 	const toggleValue = (value: FilterValue) => {
 		setSelected((current) => {
@@ -87,16 +91,24 @@ export default function FilterSelect({ label, defaultValue, values }: FilterSele
 	return (
 		<>
 			<Pressable
+				className='flex-1'
 				ref={triggerRef}
 				accessibilityRole='button'
-				accessibilityLabel={label}
-				accessibilityState={{ expanded: open }}
-				onPress={toggleMenu}
+				accessibilityLabel={filterLabel}
+				accessibilityState={{ expanded: open === filterId }}
+				onPress={() => {
+					if (open === filterId) {
+						onClose?.()
+					} else {
+						onToggle?.()
+					}
+				}}
 			>
 				<XStack
 					className='px-4 py-2 rounded-[20px]'
 					gap={2}
 					style={{
+						width: '100%',
 						alignItems: 'center',
 						justifyContent: 'space-between',
 						backgroundColor: triggerColors.background,
@@ -106,102 +118,95 @@ export default function FilterSelect({ label, defaultValue, values }: FilterSele
 					}}
 				>
 					<Text style={{ color: triggerColors.foreground }}>
-						Stores ({selected.length})
+						{filterLabel} ({selected.length})
 					</Text>
 					<Feather name='chevron-down' size={16} color={triggerColors.foreground} />
 				</XStack>
 			</Pressable>
 
-			<Modal
-				visible={open}
-				transparent
-				animationType='none'
-				statusBarTranslucent
-				onRequestClose={() => setOpen(false)}
-			>
-				<View style={StyleSheet.absoluteFill}>
-					<Pressable
-						accessibilityRole='button'
-						accessibilityLabel='Close store options'
-						style={StyleSheet.absoluteFill}
-						onPress={() => setOpen(false)}
-					/>
-					<View
-						style={{
-							position: 'absolute',
-							left,
-							top,
-							alignSelf: 'flex-start',
-							minWidth: anchor.width,
-							maxWidth: maxMenuWidth,
-							maxHeight: menuHeight,
-							zIndex: 1,
-							shadowColor: theme.color.val,
-							shadowOpacity: 0.18,
-							shadowRadius: 12,
-							shadowOffset: { width: 0, height: 5 },
-							elevation: 8,
-						}}
-					>
-						<YStack
-							className='border-0 rounded-lg dark:border dark:border-filter-border-dark'
+			{open === filterId && (
+				<Portal>
+					<View pointerEvents='box-none' style={StyleSheet.absoluteFill}>
+						<View
 							style={{
-								backgroundColor: theme.background.val,
+								flex: 1,
+								position: 'absolute',
+								left,
+								top,
+								alignSelf: 'flex-start',
+								minWidth: anchor.width,
+								maxWidth: maxMenuWidth,
+								maxHeight: menuHeight,
+								zIndex: 1,
+								shadowColor: theme.color.val,
+								shadowOpacity: 0.18,
+								shadowRadius: 12,
+								shadowOffset: { width: 0, height: 5 },
+								elevation: 8,
 							}}
 						>
-							<ScrollView className='rounded-lg'>
-								{values.map((value) => {
-									let isSelected = false
+							<YStack
+								className='border-0 rounded-lg dark:border dark:border-filter-border-dark'
+								style={{
+									backgroundColor: theme.background.val,
+								}}
+							>
+								<ScrollView className='rounded-lg'>
+									{values.map((value) => {
+										let isSelected = false
 
-									if (selected.length === 0 && value.id == 'any') {
-										isSelected = true
-									} else if (selected.length > 0) {
-										isSelected = selected.some((item) => item.id === value.id)
-									}
+										if (selected.length === 0 && value.id == 'any') {
+											isSelected = true
+										} else if (selected.length > 0) {
+											isSelected = selected.some(
+												(item) => item.id === value.id
+											)
+										}
 
-									return (
-										<Pressable
-											key={value.id}
-											accessibilityRole='checkbox'
-											accessibilityState={{ checked: isSelected }}
-											accessibilityLabel={value.label}
-											onPress={() => toggleValue(value)}
-										>
-											<XStack
-												className='px-3 py-1'
-												style={{
-													alignItems: 'center',
-													justifyContent: 'space-between',
-													minHeight: ROW_HEIGHT,
-													paddingHorizontal: 12,
-													backgroundColor: theme.background.val,
-												}}
+										return (
+											<Pressable
+												key={value.id}
+												accessibilityRole='checkbox'
+												accessibilityState={{ checked: isSelected }}
+												accessibilityLabel={value.label}
+												onPress={() => toggleValue(value)}
 											>
-												<Text className='pr-3'>{value.label}</Text>
-												<View
+												<XStack
+													className='px-3 py-1'
 													style={{
-														width: 22,
 														alignItems: 'center',
-														justifyContent: 'center',
+														justifyContent: 'space-between',
+														minHeight: ROW_HEIGHT,
+														paddingHorizontal: 12,
+														backgroundColor: theme.background.val,
 													}}
 												>
-													{isSelected && (
-														<Feather
-															name='check'
-															size={18}
-															color={theme.color.val}
-														/>
-													)}
-												</View>
-											</XStack>
-										</Pressable>
-									)
-								})}
-							</ScrollView>
-						</YStack>
+													<Text className='pr-3'>{value.label}</Text>
+													<View
+														style={{
+															width: 22,
+															alignItems: 'center',
+															justifyContent: 'center',
+														}}
+													>
+														{isSelected && (
+															<Feather
+																name='check'
+																size={18}
+																color={theme.color.val}
+															/>
+														)}
+													</View>
+												</XStack>
+											</Pressable>
+										)
+									})}
+								</ScrollView>
+							</YStack>
+						</View>
 					</View>
-				</View>
-			</Modal>
+				</Portal>
+			)}
 		</>
 	)
 }
